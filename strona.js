@@ -340,3 +340,13 @@ function showLinked() {
 controls.querySelector("span").textContent = "Temat 1 z 3";
 showLinked();
 addEventListener("hashchange", showLinked);
+
+// Uwzględnij zawijanie nazwy przy powiększeniu czcionki.
+if ("ResizeObserver" in window) {
+  const bar = one("header");
+  new ResizeObserver(() => {
+    const height = Math.ceil(bar.getBoundingClientRect().height) + "px";
+    document.documentElement.style.scrollPaddingTop = height;
+    nav.style.maxHeight = "calc(100dvh - " + height + " - 2px)";
+  }).observe(bar);
+}
