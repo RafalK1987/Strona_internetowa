@@ -261,7 +261,7 @@ if (
 if (!motion.matches && !location.hash && scrollY < 2) flagIntro();
 
 const cards = [...document.querySelectorAll(".list details")];
-const ids = ["mlodzi", "stadion", "obietnice"];
+const ids = ["mlodzi", "stadion", "obietnice", "transport", "festiwal-choinek"];
 const controls = one(".controls");
 let current = 0;
 function activate(i, focus = false, update = true) {
@@ -337,7 +337,7 @@ function showLinked() {
     );
   }
 }
-controls.querySelector("span").textContent = "Temat 1 z 3";
+controls.querySelector("span").textContent = "Temat 1 z " + cards.length;
 showLinked();
 addEventListener("hashchange", showLinked);
 
@@ -350,3 +350,37 @@ if ("ResizeObserver" in window) {
     nav.style.maxHeight = "calc(100dvh - " + height + " - 2px)";
   }).observe(bar);
 }
+
+// Bez obsługi okien dialogowych pozostaje natywne rozwijanie informacji w stopce.
+const credits=one('#credits'), materials=one('#materials');
+if(typeof materials.showModal==='function'){
+  const trigger=document.createElement('button');
+  trigger.type='button';
+  trigger.className='materials-link';
+  trigger.textContent=credits.querySelector('summary').textContent;
+  trigger.setAttribute('aria-haspopup','dialog');
+  trigger.setAttribute('aria-controls', materials.id);
+  materials.append(one('#credit-copy'));
+  credits.replaceWith(trigger);
+  trigger.onclick=()=>materials.showModal();
+  materials.querySelector('button').onclick=()=>materials.close();
+  materials.addEventListener('click',event=>{
+    if(event.target!==materials)return;
+    const rect=materials.getBoundingClientRect();
+    if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)materials.close();
+  });
+}
+
+const chapters = Array.from(document.querySelectorAll(".story details"));
+const expandAll = one("#expand-all");
+function updateChapters(){
+  expandAll.textContent = chapters.every(part => part.open) ? "Zwiń wszystkie" : "Rozwiń wszystkie";
+}
+expandAll.hidden = false;
+expandAll.onclick = () => {
+  const open = !chapters.every(part => part.open);
+  chapters.forEach(part => part.open = open);
+  updateChapters();
+};
+chapters.forEach(part => part.addEventListener("toggle", updateChapters));
+updateChapters();
